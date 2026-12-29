@@ -104,6 +104,7 @@
     function build() {
         trigger = document.createElement('button');
         trigger.className = 'dd-trigger';
+        trigger.classList.add('dd-trigger--pending');
         trigger.type = 'button';
         trigger.setAttribute('aria-label', 'Open digit distribution');
         trigger.setAttribute('aria-expanded', 'false');
@@ -164,7 +165,7 @@
         document.body.append(panel);
         attachTrigger();
         const toolbarObserver = new MutationObserver(() => {
-            if (attachTrigger()) toolbarObserver.disconnect();
+            attachTrigger();
         });
         toolbarObserver.observe(document.body, { childList: true, subtree: true });
         window.addEventListener('resize', attachTrigger);
@@ -187,21 +188,16 @@
 
     function attachTrigger() {
         const importButton = document.querySelector('#db-toolbar__import-button');
-        const hasVisibleImportButton = importButton && importButton.getClientRects().length > 0;
-        const toolbarGroup = hasVisibleImportButton
-            ? importButton.closest('.toolbar__group')
-            : document.querySelector('[data-testid="dt_toolbar_group_btn"]');
+        const toolbarGroup = (importButton && importButton.closest('.toolbar__group'))
+            || document.querySelector('[data-testid="dt_toolbar_group_btn"]');
         if (!toolbarGroup || toolbarGroup.getClientRects().length === 0) {
-            if (window.innerWidth <= 760) {
-                trigger.classList.remove('dd-trigger--toolbar');
-                trigger.classList.add('dd-trigger--mobile-fallback');
-                if (trigger.parentElement !== document.body) document.body.appendChild(trigger);
-            }
+            trigger.classList.add('dd-trigger--pending');
+            trigger.classList.remove('dd-trigger--toolbar', 'dd-trigger--mobile-fallback');
             return false;
         }
         trigger.classList.add('dd-trigger--toolbar');
-        trigger.classList.remove('dd-trigger--mobile-fallback');
-        toolbarGroup.appendChild(trigger);
+        trigger.classList.remove('dd-trigger--pending', 'dd-trigger--mobile-fallback');
+        if (trigger.parentElement !== toolbarGroup) toolbarGroup.appendChild(trigger);
         return true;
     }
 

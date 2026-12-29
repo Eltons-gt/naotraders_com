@@ -18,7 +18,7 @@
 .dd-trigger:active { transform: scale(.96); }
 .dd-trigger.dd-trigger--toolbar { position: static; top: auto; left: auto; right: auto; z-index: auto; flex: 0 0 auto; width: 4rem; height: 4rem; margin: 0; border-radius: 0; }
 .dd-trigger.dd-trigger--toolbar:hover, .dd-trigger.dd-trigger--toolbar[aria-expanded="true"] { background: #f3f4f6; border-color: transparent; border-radius: .5rem; }
-.dd-trigger.dd-trigger--mobile-fallback { position: fixed; top: 40vh; left: 1rem; right: auto; z-index: 99990; width: 3.2rem; height: 3.2rem; border-color: #e2e8f0; background: #fff; box-shadow: 0 .2rem .8rem #0f172a1a; }
+.dd-trigger.dd-trigger--pending { display: none; }
 .dd-trigger:focus-visible, .dd-panel button:focus-visible, .dd-panel select:focus-visible { outline: 2px solid #22c55e; outline-offset: 2px; }
 .dd-trigger svg { width: 2rem; height: 2rem; fill: currentColor; }
 .dd-panel {
