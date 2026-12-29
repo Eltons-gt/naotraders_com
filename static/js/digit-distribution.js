@@ -125,6 +125,35 @@
         marketSelect.value = symbol;
         trigger.addEventListener('click', () => setOpen(!panel.classList.contains('is-open')));
         panel.querySelector('.dd-close').addEventListener('click', () => setOpen(false));
+        const header = panel.querySelector('.dd-header');
+        let drag = null;
+        header.addEventListener('pointerdown', (event) => {
+            if (event.target.closest('button, select, label')) return;
+            if (event.pointerType === 'touch' && !event.target.closest('.dd-header > div')) return;
+            const rect = panel.getBoundingClientRect();
+            drag = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, pointerId: event.pointerId };
+            panel.style.left = rect.left + 'px';
+            panel.style.top = rect.top + 'px';
+            panel.style.right = 'auto';
+            panel.style.transform = 'none';
+            header.setPointerCapture(event.pointerId);
+            panel.classList.add('is-dragging');
+        });
+        header.addEventListener('pointermove', (event) => {
+            if (!drag || event.pointerId !== drag.pointerId) return;
+            const left = Math.max(8, Math.min(drag.left + event.clientX - drag.x, window.innerWidth - panel.offsetWidth - 8));
+            const top = Math.max(8, Math.min(drag.top + event.clientY - drag.y, window.innerHeight - Math.min(panel.offsetHeight, 120)));
+            panel.style.left = left + 'px';
+            panel.style.top = top + 'px';
+        });
+        const stopDrag = (event) => {
+            if (!drag || event.pointerId !== drag.pointerId) return;
+            drag = null;
+            panel.classList.remove('is-dragging');
+            if (header.hasPointerCapture(event.pointerId)) header.releasePointerCapture(event.pointerId);
+        };
+        header.addEventListener('pointerup', stopDrag);
+        header.addEventListener('pointercancel', stopDrag);
         marketSelect.addEventListener('change', () => { symbol = marketSelect.value; connect(); });
         panel.querySelector('.dd-ticks select').addEventListener('change', (event) => { sampleSize = Number(event.target.value); connect(); });
         panel.addEventListener('click', (event) => {
@@ -138,6 +167,7 @@
             if (attachTrigger()) toolbarObserver.disconnect();
         });
         toolbarObserver.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', attachTrigger);
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && panel.classList.contains('is-open')) setOpen(false); });
         document.addEventListener('click', (event) => { if (panel.classList.contains('is-open') && !panel.contains(event.target) && !trigger.contains(event.target)) setOpen(false); });
     }
@@ -157,7 +187,15 @@
 
     function attachTrigger() {
         const importButton = document.querySelector('#db-toolbar__import-button');
-        if (!importButton) return false;
+        const hasVisibleImportButton = importButton && importButton.getClientRects().length > 0;
+        if (!hasVisibleImportButton) {
+            if (window.innerWidth <= 760) {
+                trigger.classList.remove('dd-trigger--toolbar');
+                trigger.classList.add('dd-trigger--mobile-fallback');
+                if (trigger.parentElement !== document.body) document.body.appendChild(trigger);
+            }
+            return false;
+        }
         let toolbar = importButton.parentElement;
         for (let depth = 0; depth < 3 && toolbar; depth += 1) {
             if (toolbar.querySelectorAll(':scope > button').length >= 3) break;
@@ -165,6 +203,7 @@
         }
         toolbar = toolbar || importButton.parentElement;
         trigger.classList.add('dd-trigger--toolbar');
+        trigger.classList.remove('dd-trigger--mobile-fallback');
         toolbar.appendChild(trigger);
         return true;
     }
