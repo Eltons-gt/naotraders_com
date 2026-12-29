@@ -186,26 +186,22 @@
     }
 
     function attachTrigger() {
-        if (window.innerWidth <= 760) {
-            trigger.classList.remove('dd-trigger--toolbar');
-            trigger.classList.add('dd-trigger--mobile-fallback');
-            if (trigger.parentElement !== document.body) document.body.appendChild(trigger);
-            return false;
-        }
         const importButton = document.querySelector('#db-toolbar__import-button');
         const hasVisibleImportButton = importButton && importButton.getClientRects().length > 0;
-        if (!hasVisibleImportButton) {
+        const toolbarGroup = hasVisibleImportButton
+            ? importButton.closest('.toolbar__group')
+            : document.querySelector('[data-testid="dt_toolbar_group_btn"]');
+        if (!toolbarGroup || toolbarGroup.getClientRects().length === 0) {
+            if (window.innerWidth <= 760) {
+                trigger.classList.remove('dd-trigger--toolbar');
+                trigger.classList.add('dd-trigger--mobile-fallback');
+                if (trigger.parentElement !== document.body) document.body.appendChild(trigger);
+            }
             return false;
         }
-        let toolbar = importButton.parentElement;
-        for (let depth = 0; depth < 3 && toolbar; depth += 1) {
-            if (toolbar.querySelectorAll(':scope > button').length >= 3) break;
-            toolbar = toolbar.parentElement;
-        }
-        toolbar = toolbar || importButton.parentElement;
         trigger.classList.add('dd-trigger--toolbar');
         trigger.classList.remove('dd-trigger--mobile-fallback');
-        toolbar.appendChild(trigger);
+        toolbarGroup.appendChild(trigger);
         return true;
     }
 
