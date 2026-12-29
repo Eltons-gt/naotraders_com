@@ -16,9 +16,11 @@
     let directions = [];
     let currentQuote = null;
     let reconnectTimer;
+    let responseTimer;
     let panel;
     let trigger;
     let requestId = 0;
+    let connectionAttempt = 0;
 
     function digitOf(quote, pip) {
         const decimals = Math.max(0, Math.min(10, Number(pip) || 2));
@@ -56,25 +58,45 @@
 
     function connect() {
         clearTimeout(reconnectTimer);
+        clearTimeout(responseTimer);
+        const attempt = ++connectionAttempt;
         if (socket) socket.close();
-        socket = new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=' + APP_ID);
-        socket.addEventListener('open', () => {
+        const connection = new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=' + APP_ID);
+        socket = connection;
+        let hasLiveTick = false;
+        let hasHistory = false;
+        let historyRequestId;
+        const isCurrentAttempt = () => attempt === connectionAttempt && socket === connection;
+        connection.addEventListener('open', () => {
+            if (!isCurrentAttempt()) return;
             values = [];
             directions = [];
-            requestId += 1;
-            socket.send(JSON.stringify({ ticks_history: symbol, count: sampleSize, end: 'latest', style: 'ticks', subscribe: 1, req_id: requestId }));
+            const ticksRequestId = ++requestId;
+            historyRequestId = ++requestId;
+            connection.send(JSON.stringify({ ticks: symbol, subscribe: 1, req_id: ticksRequestId }));
+            connection.send(JSON.stringify({ ticks_history: symbol, count: sampleSize, end: 'latest', style: 'ticks', req_id: historyRequestId }));
             render();
-            panel?.classList.add('is-live');
+            panel?.classList.remove('is-live');
+            if (panel) panel.querySelector('.dd-status').textContent = 'Loading price and ' + sampleSize.toLocaleString() + ' ticks…';
+            responseTimer = setTimeout(() => {
+                if (!isCurrentAttempt() || hasHistory) return;
+                if (panel) panel.querySelector('.dd-status').textContent = hasLiveTick ? 'Live price connected; history timed out. Retrying…' : 'No data from Deriv. Retrying…';
+                connection.close();
+            }, 12000);
         });
-        socket.addEventListener('message', (event) => {
+        connection.addEventListener('message', (event) => {
+            if (!isCurrentAttempt()) return;
             let data;
             try { data = JSON.parse(event.data); } catch (_) { return; }
             if (data.error) {
                 panel?.classList.remove('is-live');
-                if (panel) panel.querySelector('.dd-status').textContent = data.error.message || 'Feed unavailable';
+                const isHistoryError = data.req_id === historyRequestId;
+                if (panel) panel.querySelector('.dd-status').textContent = (isHistoryError ? 'History unavailable: ' : 'Feed error: ') + (data.error.message || 'request failed');
                 return;
             }
             if (data.history?.prices) {
+                hasHistory = true;
+                clearTimeout(responseTimer);
                 const pip = data.pip_size || 2;
                 values = data.history.prices.map((price) => digitOf(price, pip)).slice(-sampleSize);
                 directions = data.history.prices.slice(1).map((price, index) => Math.sign(Number(price) - Number(data.history.prices[index]))).filter(Boolean).slice(-sampleSize);
@@ -82,6 +104,7 @@
                 render();
             }
             if (data.tick) {
+                hasLiveTick = true;
                 const pip = data.tick.pip_size || 2;
                 if (currentQuote !== null) {
                     const movement = Math.sign(Number(data.tick.quote) - Number(currentQuote));
@@ -93,11 +116,26 @@
                 if (values.length > sampleSize) values.shift();
                 render();
             }
-            if (panel) panel.querySelector('.dd-status').textContent = 'LIVE';
+            if (hasHistory) {
+                panel?.classList.add('is-live');
+                if (panel) panel.querySelector('.dd-status').textContent = 'LIVE';
+            } else if (hasLiveTick && panel) {
+                panel.querySelector('.dd-status').textContent = 'Price live · loading history…';
+            }
         });
-        socket.addEventListener('close', () => {
+        connection.addEventListener('error', () => {
+            if (!isCurrentAttempt()) return;
             panel?.classList.remove('is-live');
-            if (panel?.classList.contains('is-open')) reconnectTimer = setTimeout(connect, 2500);
+            if (panel && !hasHistory) panel.querySelector('.dd-status').textContent = 'Connection failed. Retrying…';
+        });
+        connection.addEventListener('close', () => {
+            if (!isCurrentAttempt()) return;
+            clearTimeout(responseTimer);
+            panel?.classList.remove('is-live');
+            if (panel?.classList.contains('is-open')) {
+                if (!hasHistory && panel) panel.querySelector('.dd-status').textContent = 'Reconnecting…';
+                reconnectTimer = setTimeout(connect, 3000);
+            }
         });
     }
 
