@@ -186,14 +186,15 @@
     }
 
     function attachTrigger() {
+        if (window.innerWidth <= 760) {
+            trigger.classList.remove('dd-trigger--toolbar');
+            trigger.classList.add('dd-trigger--mobile-fallback');
+            if (trigger.parentElement !== document.body) document.body.appendChild(trigger);
+            return false;
+        }
         const importButton = document.querySelector('#db-toolbar__import-button');
         const hasVisibleImportButton = importButton && importButton.getClientRects().length > 0;
         if (!hasVisibleImportButton) {
-            if (window.innerWidth <= 760) {
-                trigger.classList.remove('dd-trigger--toolbar');
-                trigger.classList.add('dd-trigger--mobile-fallback');
-                if (trigger.parentElement !== document.body) document.body.appendChild(trigger);
-            }
             return false;
         }
         let toolbar = importButton.parentElement;
