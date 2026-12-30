@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const APP_ID = 36300;
+    const MARKET_DATA_ENDPOINT = 'wss://api.derivws.com/trading/v1/options/ws/public';
     const markets = [
         ['1HZ10V', 'Volatility 10 (1s) Index'], ['1HZ25V', 'Volatility 25 (1s) Index'],
         ['1HZ50V', 'Volatility 50 (1s) Index'], ['1HZ75V', 'Volatility 75 (1s) Index'],
@@ -61,7 +61,7 @@
         clearTimeout(responseTimer);
         const attempt = ++connectionAttempt;
         if (socket) socket.close();
-        const connection = new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=' + APP_ID);
+        const connection = new WebSocket(MARKET_DATA_ENDPOINT);
         socket = connection;
         let hasLiveTick = false;
         let hasHistory = false;
