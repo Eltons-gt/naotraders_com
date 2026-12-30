@@ -33,18 +33,38 @@
         const counts = Array(10).fill(0);
         values.forEach((digit) => { counts[digit] += 1; });
         const total = values.length || 1;
+        const percents = counts.map((count) => count / total * 100);
+        const maxPercent = values.length ? Math.max(...percents) : -1;
+        const minPercent = values.length ? Math.min(...percents) : -1;
+        const lastDigit = values.length ? values[values.length - 1] : null;
         panel.querySelectorAll('[data-digit]').forEach((button) => {
             const digit = Number(button.dataset.digit);
-            const count = counts[digit];
-            const percent = count / total * 100;
+            const percent = percents[digit];
+            const isMax = values.length > 0 && percent === maxPercent;
+            const isMin = values.length > 0 && percent === minPercent && maxPercent !== minPercent;
+            const isLatest = digit === lastDigit;
             button.querySelector('span').textContent = percent.toFixed(1) + '%';
-            button.style.setProperty('--digit-percent', percent + '%');
+            button.style.setProperty('--digit-percent', (Math.min(100, percent * 4)) + '%');
+            button.classList.toggle('is-highest', isMax);
+            button.classList.toggle('is-lowest', isMin);
+            button.classList.toggle('is-latest', isLatest);
             button.setAttribute('aria-label', digit + ', ' + percent.toFixed(1) + ' percent');
         });
-        panel.querySelector('.dd-price').textContent = currentQuote === null ? '—' : currentQuote;
+        const priceEl = panel.querySelector('.dd-price');
+        if (currentQuote === null) {
+            priceEl.textContent = '—';
+        } else {
+            const quoteStr = String(currentQuote);
+            priceEl.innerHTML = quoteStr.slice(0, -1) + '<span class="dd-price-last">' + quoteStr.slice(-1) + '</span>';
+        }
+        const symbolEl = panel.querySelector('.dd-symbol-badge');
+        if (symbolEl) symbolEl.textContent = symbol;
         panel.querySelector('.dd-sample-count').textContent = values.length.toLocaleString();
-        const latest = values.slice(-10).reverse();
-        panel.querySelector('.dd-sequence').innerHTML = latest.map((digit) => '<span class="dd-seq ' + (digit < 5 ? 'is-even' : 'is-odd') + '">' + digit + '</span>').join('');
+        const latest = values.slice(-10);
+        panel.querySelector('.dd-sequence').innerHTML = latest.map((digit, idx) => {
+            const isCurrent = idx === latest.length - 1;
+            return '<span class="dd-seq ' + (digit % 2 === 0 ? 'is-even' : 'is-odd') + (isCurrent ? ' is-current' : '') + '">' + digit + '</span>';
+        }).join('');
         [['even', values.length ? values.filter((d) => d % 2 === 0).length / total * 100 : 0],
             ['rise', directions.length ? directions.filter((direction) => direction > 0).length / directions.length * 100 : 0],
             ['over', values.length ? values.filter((d) => d > 4).length / total * 100 : 0]].forEach(([key, a]) => {
@@ -152,11 +172,12 @@
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-label', 'Digit distribution');
         panel.innerHTML = '<header class="dd-header"><div><span class="dd-kicker">LIVE ANALYSIS</span><h2>Digit Distribution</h2></div><label class="dd-ticks">TICKS <select aria-label="Number of ticks"><option value="100">100</option><option value="500">500</option><option value="1000" selected>1000</option><option value="5000">5000</option></select></label><button class="dd-close" type="button" aria-label="Close digit distribution">×</button></header>' +
-            '<div class="dd-market-row"><div class="dd-market"><span>SELECTED MARKET</span><select aria-label="Selected market"></select></div><div class="dd-current"><span>CURRENT PRICE</span><strong class="dd-price">—</strong></div></div>' +
-            '<div class="dd-digits">' + Array.from({ length: 10 }, (_, digit) => '<button type="button" class="dd-digit" data-digit="' + digit + '"><strong>' + digit + '</strong><span>0.0%</span></button>').join('') + '</div>' +
+            '<div class="dd-market-row"><div class="dd-market"><span>SELECTED MARKET</span><select aria-label="Selected market"></select><span class="dd-symbol-badge">1HZ50V</span></div><div class="dd-current"><span>CURRENT PRICE</span><strong class="dd-price">—</strong></div></div>' +
+            '<div class="dd-digits">' + Array.from({ length: 10 }, (_, digit) => '<button type="button" class="dd-digit" data-digit="' + digit + '"><strong>' + digit + '</strong><span>0.0%</span><i class="dd-pointer" aria-hidden="true"></i></button>').join('') + '</div>' +
             '<div class="dd-sequence" aria-label="Recent digits"></div>' +
             '<div class="dd-stats">' + [['even'], ['rise'], ['over']].map(([key]) => '<div class="dd-stat" data-stat="' + key + '"><div><b class="dd-left"></b><b class="dd-right"></b></div><div class="dd-bar"><i class="dd-bar-fill"></i></div></div>').join('') + '</div>' +
-            '<div class="dd-footer"><span class="dd-status">Connecting…</span><span><b class="dd-sample-count">0</b> ticks sampled</span></div>';
+            '<div class="dd-footer"><span class="dd-status">Connecting…</span><span><b class="dd-sample-count">0</b> ticks sampled</span></div>' +
+            '<span class="dd-resize-grip" aria-hidden="true"></span>';
         const marketSelect = panel.querySelector('.dd-market select');
         markets.forEach(([id, name]) => {
             const option = document.createElement('option'); option.value = id; option.textContent = name; marketSelect.appendChild(option);
