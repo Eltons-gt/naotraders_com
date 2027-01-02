@@ -33,5 +33,5 @@ test('OAuth login and socket fallback paths use the real-first default account',
     assert.ok(bundle.includes('e.storeAccounts(t);let r=e.getDefaultAccount();'));
     assert.ok(bundle.includes('r&&t.find(e=>e.account_id===r)||this.getDefaultAccount()'));
     assert.ok(bundle.includes('o.DerivWSAccountsService.getDefaultAccount()'));
-    assert.match(html, /index\.8211b674\.js\?v=20270102-1/);
+    assert.match(html, /index\.8211b674\.js\?v=20270102-4/);
 });

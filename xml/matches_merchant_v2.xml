@@ -1,0 +1,791 @@
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <!-- Wait for 100 ticks, then alternate Matches on the most frequent digit and Differs on the least frequent. Ties use the lowest digit. -->
+  <variables>
+    <variable id="mm_init">Initial Stake</variable>
+    <variable id="mm_stake">Stake</variable>
+    <variable id="mm_tp">Take Profit</variable>
+    <variable id="mm_sl">Stop Loss</variable>
+    <variable id="mm_mult">Recovery Multiplier</variable>
+    <variable id="mm_kind">Contract Type</variable>
+    <variable id="mm_prediction">Prediction</variable>
+    <variable id="mm_sample">Recent Digits</variable>
+    <variable id="mm_digit">Sample Digit</variable>
+    <variable id="mm_counts">Digit Counts</variable>
+    <variable id="mm_index">Digit Index</variable>
+    <variable id="mm_highest">Highest Count</variable>
+    <variable id="mm_lowest">Lowest Count</variable>
+    <variable id="mm_most">Most Frequent Digit</variable>
+    <variable id="mm_least">Least Frequent Digit</variable>
+  </variables>
+  <block type="trade_definition" id="mm_104" deletable="false" x="0" y="0">
+    <statement name="TRADE_OPTIONS">
+      <block type="trade_definition_market" id="mm_001" deletable="false" movable="false">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <field name="SYMBOL_LIST">1HZ10V</field>
+        <next>
+          <block type="trade_definition_tradetype" id="mm_002" deletable="false" movable="false">
+            <field name="TRADETYPECAT_LIST">digits</field>
+            <field name="TRADETYPE_LIST">matchesdiffers</field>
+            <next>
+              <block type="trade_definition_contracttype" id="mm_003" deletable="false" movable="false">
+                <field name="TYPE_LIST">both</field>
+                <next>
+                  <block type="trade_definition_candleinterval" id="mm_004" deletable="false" movable="false">
+                    <field name="CANDLEINTERVAL_LIST">60</field>
+                    <next>
+                      <block type="trade_definition_restartbuysell" id="mm_005" deletable="false" movable="false">
+                        <field name="TIME_MACHINE_ENABLED">FALSE</field>
+                        <next>
+                          <block type="trade_definition_restartonerror" id="mm_006" deletable="false" movable="false">
+                            <field name="RESTARTONERROR">FALSE</field>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="INITIALIZATION">
+      <block type="variables_set" id="mm_089">
+        <field name="VAR" id="mm_init">Initial Stake</field>
+        <value name="VALUE">
+          <block type="math_number" id="mm_088">
+            <field name="NUM">0.35</field>
+          </block>
+        </value>
+        <next>
+          <block type="variables_set" id="mm_091">
+            <field name="VAR" id="mm_stake">Stake</field>
+            <value name="VALUE">
+              <block type="variables_get" id="mm_090">
+                <field name="VAR" id="mm_init">Initial Stake</field>
+              </block>
+            </value>
+            <next>
+              <block type="variables_set" id="mm_093">
+                <field name="VAR" id="mm_tp">Take Profit</field>
+                <value name="VALUE">
+                  <block type="math_number" id="mm_092">
+                    <field name="NUM">10</field>
+                  </block>
+                </value>
+                <next>
+                  <block type="variables_set" id="mm_095">
+                    <field name="VAR" id="mm_sl">Stop Loss</field>
+                    <value name="VALUE">
+                      <block type="math_number" id="mm_094">
+                        <field name="NUM">50</field>
+                      </block>
+                    </value>
+                    <next>
+                      <block type="variables_set" id="mm_097">
+                        <field name="VAR" id="mm_mult">Recovery Multiplier</field>
+                        <value name="VALUE">
+                          <block type="math_number" id="mm_096">
+                            <field name="NUM">2</field>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="variables_set" id="mm_099">
+                            <field name="VAR" id="mm_kind">Contract Type</field>
+                            <value name="VALUE">
+                              <block type="text" id="mm_098">
+                                <field name="TEXT">DIGITMATCH</field>
+                              </block>
+                            </value>
+                            <next>
+                              <block type="variables_set" id="mm_101">
+                                <field name="VAR" id="mm_prediction">Prediction</field>
+                                <value name="VALUE">
+                                  <block type="math_number" id="mm_100">
+                                    <field name="NUM">0</field>
+                                  </block>
+                                </value>
+                                <next>
+                                  <block type="variables_set" id="mm_103">
+                                    <field name="VAR" id="mm_sample">Recent Digits</field>
+                                    <value name="VALUE">
+                                      <block type="lists_create_empty" id="mm_102" />
+                                    </value>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="SUBMARKET">
+      <block type="controls_if" id="mm_087">
+        <value name="IF0">
+          <block type="logic_compare" id="mm_085">
+            <field name="OP">GTE</field>
+            <value name="A">
+              <block type="lists_length" id="mm_083">
+                <value name="VALUE">
+                  <block type="variables_get" id="mm_082">
+                    <field name="VAR" id="mm_sample">Recent Digits</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <value name="B">
+              <block type="math_number" id="mm_084">
+                <field name="NUM">100</field>
+              </block>
+            </value>
+          </block>
+        </value>
+        <statement name="DO0">
+          <block type="controls_if" id="mm_086">
+            <value name="IF0">
+              <block type="logic_compare" id="mm_081">
+                <field name="OP">LTE</field>
+                <value name="A">
+                  <block type="variables_get" id="mm_077">
+                    <field name="VAR" id="mm_stake">Stake</field>
+                  </block>
+                </value>
+                <value name="B">
+                  <block type="math_arithmetic" id="mm_080">
+                    <field name="OP">ADD</field>
+                    <value name="A">
+                      <block type="variables_get" id="mm_078">
+                        <field name="VAR" id="mm_sl">Stop Loss</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="total_profit" id="mm_079" />
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="variables_set" id="mm_072">
+                <field name="VAR" id="mm_counts">Digit Counts</field>
+                <value name="VALUE">
+                  <block type="lists_repeat" id="mm_071">
+                    <value name="ITEM">
+                      <block type="math_number" id="mm_069">
+                        <field name="NUM">0</field>
+                      </block>
+                    </value>
+                    <value name="NUM">
+                      <block type="math_number" id="mm_070">
+                        <field name="NUM">10</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <next>
+                  <block type="controls_forEach" id="mm_024">
+                    <field name="VAR" id="mm_digit">Sample Digit</field>
+                    <value name="LIST">
+                      <block type="variables_get" id="mm_023">
+                        <field name="VAR" id="mm_sample">Recent Digits</field>
+                      </block>
+                    </value>
+                    <statement name="DO">
+                      <block type="lists_setIndex" id="mm_022">
+                        <mutation at="true" />
+                        <field name="MODE">SET</field>
+                        <field name="WHERE">FROM_START</field>
+                        <value name="LIST">
+                          <block type="variables_get" id="mm_011">
+                            <field name="VAR" id="mm_counts">Digit Counts</field>
+                          </block>
+                        </value>
+                        <value name="AT">
+                          <block type="math_arithmetic" id="mm_014">
+                            <field name="OP">ADD</field>
+                            <value name="A">
+                              <block type="variables_get" id="mm_012">
+                                <field name="VAR" id="mm_digit">Sample Digit</field>
+                              </block>
+                            </value>
+                            <value name="B">
+                              <block type="math_number" id="mm_013">
+                                <field name="NUM">1</field>
+                              </block>
+                            </value>
+                          </block>
+                        </value>
+                        <value name="TO">
+                          <block type="math_arithmetic" id="mm_021">
+                            <field name="OP">ADD</field>
+                            <value name="A">
+                              <block type="lists_getIndex" id="mm_019">
+                                <mutation statement="false" at="true" />
+                                <field name="MODE">GET</field>
+                                <field name="WHERE">FROM_START</field>
+                                <value name="VALUE">
+                                  <block type="variables_get" id="mm_015">
+                                    <field name="VAR" id="mm_counts">Digit Counts</field>
+                                  </block>
+                                </value>
+                                <value name="AT">
+                                  <block type="math_arithmetic" id="mm_018">
+                                    <field name="OP">ADD</field>
+                                    <value name="A">
+                                      <block type="variables_get" id="mm_016">
+                                        <field name="VAR" id="mm_digit">Sample Digit</field>
+                                      </block>
+                                    </value>
+                                    <value name="B">
+                                      <block type="math_number" id="mm_017">
+                                        <field name="NUM">1</field>
+                                      </block>
+                                    </value>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                            <value name="B">
+                              <block type="math_number" id="mm_020">
+                                <field name="NUM">1</field>
+                              </block>
+                            </value>
+                          </block>
+                        </value>
+                      </block>
+                    </statement>
+                    <next>
+                      <block type="variables_set" id="mm_074">
+                        <field name="VAR" id="mm_highest">Highest Count</field>
+                        <value name="VALUE">
+                          <block type="math_number" id="mm_073">
+                            <field name="NUM">-1</field>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="variables_set" id="mm_076">
+                            <field name="VAR" id="mm_lowest">Lowest Count</field>
+                            <value name="VALUE">
+                              <block type="math_number" id="mm_075">
+                                <field name="NUM">101</field>
+                              </block>
+                            </value>
+                            <next>
+                              <block type="controls_for" id="mm_060">
+                                <field name="VAR" id="mm_index">Digit Index</field>
+                                <value name="FROM">
+                                  <block type="math_number" id="mm_057">
+                                    <field name="NUM">0</field>
+                                  </block>
+                                </value>
+                                <value name="TO">
+                                  <block type="math_number" id="mm_058">
+                                    <field name="NUM">9</field>
+                                  </block>
+                                </value>
+                                <value name="BY">
+                                  <block type="math_number" id="mm_059">
+                                    <field name="NUM">1</field>
+                                  </block>
+                                </value>
+                                <statement name="DO">
+                                  <block type="controls_if" id="mm_040">
+                                    <value name="IF0">
+                                      <block type="logic_compare" id="mm_031">
+                                        <field name="OP">GT</field>
+                                        <value name="A">
+                                          <block type="lists_getIndex" id="mm_029">
+                                            <mutation statement="false" at="true" />
+                                            <field name="MODE">GET</field>
+                                            <field name="WHERE">FROM_START</field>
+                                            <value name="VALUE">
+                                              <block type="variables_get" id="mm_025">
+                                                <field name="VAR" id="mm_counts">Digit Counts</field>
+                                              </block>
+                                            </value>
+                                            <value name="AT">
+                                              <block type="math_arithmetic" id="mm_028">
+                                                <field name="OP">ADD</field>
+                                                <value name="A">
+                                                  <block type="variables_get" id="mm_026">
+                                                    <field name="VAR" id="mm_index">Digit Index</field>
+                                                  </block>
+                                                </value>
+                                                <value name="B">
+                                                  <block type="math_number" id="mm_027">
+                                                    <field name="NUM">1</field>
+                                                  </block>
+                                                </value>
+                                              </block>
+                                            </value>
+                                          </block>
+                                        </value>
+                                        <value name="B">
+                                          <block type="variables_get" id="mm_030">
+                                            <field name="VAR" id="mm_highest">Highest Count</field>
+                                          </block>
+                                        </value>
+                                      </block>
+                                    </value>
+                                    <statement name="DO0">
+                                      <block type="variables_set" id="mm_037">
+                                        <field name="VAR" id="mm_highest">Highest Count</field>
+                                        <value name="VALUE">
+                                          <block type="lists_getIndex" id="mm_036">
+                                            <mutation statement="false" at="true" />
+                                            <field name="MODE">GET</field>
+                                            <field name="WHERE">FROM_START</field>
+                                            <value name="VALUE">
+                                              <block type="variables_get" id="mm_032">
+                                                <field name="VAR" id="mm_counts">Digit Counts</field>
+                                              </block>
+                                            </value>
+                                            <value name="AT">
+                                              <block type="math_arithmetic" id="mm_035">
+                                                <field name="OP">ADD</field>
+                                                <value name="A">
+                                                  <block type="variables_get" id="mm_033">
+                                                    <field name="VAR" id="mm_index">Digit Index</field>
+                                                  </block>
+                                                </value>
+                                                <value name="B">
+                                                  <block type="math_number" id="mm_034">
+                                                    <field name="NUM">1</field>
+                                                  </block>
+                                                </value>
+                                              </block>
+                                            </value>
+                                          </block>
+                                        </value>
+                                        <next>
+                                          <block type="variables_set" id="mm_039">
+                                            <field name="VAR" id="mm_most">Most Frequent Digit</field>
+                                            <value name="VALUE">
+                                              <block type="variables_get" id="mm_038">
+                                                <field name="VAR" id="mm_index">Digit Index</field>
+                                              </block>
+                                            </value>
+                                          </block>
+                                        </next>
+                                      </block>
+                                    </statement>
+                                    <next>
+                                      <block type="controls_if" id="mm_056">
+                                        <value name="IF0">
+                                          <block type="logic_compare" id="mm_047">
+                                            <field name="OP">LT</field>
+                                            <value name="A">
+                                              <block type="lists_getIndex" id="mm_045">
+                                                <mutation statement="false" at="true" />
+                                                <field name="MODE">GET</field>
+                                                <field name="WHERE">FROM_START</field>
+                                                <value name="VALUE">
+                                                  <block type="variables_get" id="mm_041">
+                                                    <field name="VAR" id="mm_counts">Digit Counts</field>
+                                                  </block>
+                                                </value>
+                                                <value name="AT">
+                                                  <block type="math_arithmetic" id="mm_044">
+                                                    <field name="OP">ADD</field>
+                                                    <value name="A">
+                                                      <block type="variables_get" id="mm_042">
+                                                        <field name="VAR" id="mm_index">Digit Index</field>
+                                                      </block>
+                                                    </value>
+                                                    <value name="B">
+                                                      <block type="math_number" id="mm_043">
+                                                        <field name="NUM">1</field>
+                                                      </block>
+                                                    </value>
+                                                  </block>
+                                                </value>
+                                              </block>
+                                            </value>
+                                            <value name="B">
+                                              <block type="variables_get" id="mm_046">
+                                                <field name="VAR" id="mm_lowest">Lowest Count</field>
+                                              </block>
+                                            </value>
+                                          </block>
+                                        </value>
+                                        <statement name="DO0">
+                                          <block type="variables_set" id="mm_053">
+                                            <field name="VAR" id="mm_lowest">Lowest Count</field>
+                                            <value name="VALUE">
+                                              <block type="lists_getIndex" id="mm_052">
+                                                <mutation statement="false" at="true" />
+                                                <field name="MODE">GET</field>
+                                                <field name="WHERE">FROM_START</field>
+                                                <value name="VALUE">
+                                                  <block type="variables_get" id="mm_048">
+                                                    <field name="VAR" id="mm_counts">Digit Counts</field>
+                                                  </block>
+                                                </value>
+                                                <value name="AT">
+                                                  <block type="math_arithmetic" id="mm_051">
+                                                    <field name="OP">ADD</field>
+                                                    <value name="A">
+                                                      <block type="variables_get" id="mm_049">
+                                                        <field name="VAR" id="mm_index">Digit Index</field>
+                                                      </block>
+                                                    </value>
+                                                    <value name="B">
+                                                      <block type="math_number" id="mm_050">
+                                                        <field name="NUM">1</field>
+                                                      </block>
+                                                    </value>
+                                                  </block>
+                                                </value>
+                                              </block>
+                                            </value>
+                                            <next>
+                                              <block type="variables_set" id="mm_055">
+                                                <field name="VAR" id="mm_least">Least Frequent Digit</field>
+                                                <value name="VALUE">
+                                                  <block type="variables_get" id="mm_054">
+                                                    <field name="VAR" id="mm_index">Digit Index</field>
+                                                  </block>
+                                                </value>
+                                              </block>
+                                            </next>
+                                          </block>
+                                        </statement>
+                                      </block>
+                                    </next>
+                                  </block>
+                                </statement>
+                                <next>
+                                  <block type="controls_if" id="mm_068">
+                                    <mutation else="1" />
+                                    <value name="IF0">
+                                      <block type="logic_compare" id="mm_063">
+                                        <field name="OP">EQ</field>
+                                        <value name="A">
+                                          <block type="variables_get" id="mm_061">
+                                            <field name="VAR" id="mm_kind">Contract Type</field>
+                                          </block>
+                                        </value>
+                                        <value name="B">
+                                          <block type="text" id="mm_062">
+                                            <field name="TEXT">DIGITMATCH</field>
+                                          </block>
+                                        </value>
+                                      </block>
+                                    </value>
+                                    <statement name="DO0">
+                                      <block type="variables_set" id="mm_065">
+                                        <field name="VAR" id="mm_prediction">Prediction</field>
+                                        <value name="VALUE">
+                                          <block type="variables_get" id="mm_064">
+                                            <field name="VAR" id="mm_most">Most Frequent Digit</field>
+                                          </block>
+                                        </value>
+                                      </block>
+                                    </statement>
+                                    <statement name="ELSE">
+                                      <block type="variables_set" id="mm_067">
+                                        <field name="VAR" id="mm_prediction">Prediction</field>
+                                        <value name="VALUE">
+                                          <block type="variables_get" id="mm_066">
+                                            <field name="VAR" id="mm_least">Least Frequent Digit</field>
+                                          </block>
+                                        </value>
+                                      </block>
+                                    </statement>
+                                    <next>
+                                      <block type="trade_definition_tradeoptions" id="mm_010" deletable="false" movable="false">
+                                        <mutation has_prediction="true" />
+                                        <field name="DURATIONTYPE_LIST">t</field>
+                                        <field name="CURRENCY_LIST">USD</field>
+                                        <value name="DURATION">
+                                          <block type="math_number" id="mm_007">
+                                            <field name="NUM">1</field>
+                                          </block>
+                                        </value>
+                                        <value name="AMOUNT">
+                                          <block type="variables_get" id="mm_008">
+                                            <field name="VAR" id="mm_stake">Stake</field>
+                                          </block>
+                                        </value>
+                                        <value name="PREDICTION">
+                                          <block type="variables_get" id="mm_009">
+                                            <field name="VAR" id="mm_prediction">Prediction</field>
+                                          </block>
+                                        </value>
+                                      </block>
+                                    </next>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </statement>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+  <block type="before_purchase" id="mm_111" deletable="false" x="0" y="700">
+    <statement name="BEFOREPURCHASE_STACK">
+      <block type="controls_if" id="mm_110">
+        <mutation else="1" />
+        <value name="IF0">
+          <block type="logic_compare" id="mm_107">
+            <field name="OP">EQ</field>
+            <value name="A">
+              <block type="variables_get" id="mm_105">
+                <field name="VAR" id="mm_kind">Contract Type</field>
+              </block>
+            </value>
+            <value name="B">
+              <block type="text" id="mm_106">
+                <field name="TEXT">DIGITMATCH</field>
+              </block>
+            </value>
+          </block>
+        </value>
+        <statement name="DO0">
+          <block type="purchase" id="mm_108">
+            <field name="PURCHASE_LIST">DIGITMATCH</field>
+          </block>
+        </statement>
+        <statement name="ELSE">
+          <block type="purchase" id="mm_109">
+            <field name="PURCHASE_LIST">DIGITDIFF</field>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+  <block type="after_purchase" id="mm_146" deletable="false" x="0" y="1000">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="controls_if" id="mm_119">
+        <mutation else="1" />
+        <value name="IF0">
+          <block type="contract_check_result" id="mm_112">
+            <field name="CHECK_RESULT">win</field>
+          </block>
+        </value>
+        <statement name="DO0">
+          <block type="variables_set" id="mm_114">
+            <field name="VAR" id="mm_stake">Stake</field>
+            <value name="VALUE">
+              <block type="variables_get" id="mm_113">
+                <field name="VAR" id="mm_init">Initial Stake</field>
+              </block>
+            </value>
+          </block>
+        </statement>
+        <statement name="ELSE">
+          <block type="variables_set" id="mm_118">
+            <field name="VAR" id="mm_stake">Stake</field>
+            <value name="VALUE">
+              <block type="math_arithmetic" id="mm_117">
+                <field name="OP">MULTIPLY</field>
+                <value name="A">
+                  <block type="variables_get" id="mm_115">
+                    <field name="VAR" id="mm_stake">Stake</field>
+                  </block>
+                </value>
+                <value name="B">
+                  <block type="variables_get" id="mm_116">
+                    <field name="VAR" id="mm_mult">Recovery Multiplier</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+          </block>
+        </statement>
+        <next>
+          <block type="controls_if" id="mm_127">
+            <mutation else="1" />
+            <value name="IF0">
+              <block type="logic_compare" id="mm_122">
+                <field name="OP">EQ</field>
+                <value name="A">
+                  <block type="variables_get" id="mm_120">
+                    <field name="VAR" id="mm_kind">Contract Type</field>
+                  </block>
+                </value>
+                <value name="B">
+                  <block type="text" id="mm_121">
+                    <field name="TEXT">DIGITMATCH</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="variables_set" id="mm_124">
+                <field name="VAR" id="mm_kind">Contract Type</field>
+                <value name="VALUE">
+                  <block type="text" id="mm_123">
+                    <field name="TEXT">DIGITDIFF</field>
+                  </block>
+                </value>
+              </block>
+            </statement>
+            <statement name="ELSE">
+              <block type="variables_set" id="mm_126">
+                <field name="VAR" id="mm_kind">Contract Type</field>
+                <value name="VALUE">
+                  <block type="text" id="mm_125">
+                    <field name="TEXT">DIGITMATCH</field>
+                  </block>
+                </value>
+              </block>
+            </statement>
+            <next>
+              <block type="controls_if" id="mm_145">
+                <mutation else="1" />
+                <value name="IF0">
+                  <block type="logic_operation" id="mm_141">
+                    <field name="OP">OR</field>
+                    <value name="A">
+                      <block type="logic_operation" id="mm_140">
+                        <field name="OP">OR</field>
+                        <value name="A">
+                          <block type="logic_compare" id="mm_130">
+                            <field name="OP">GTE</field>
+                            <value name="A">
+                              <block type="total_profit" id="mm_128" />
+                            </value>
+                            <value name="B">
+                              <block type="variables_get" id="mm_129">
+                                <field name="VAR" id="mm_tp">Take Profit</field>
+                              </block>
+                            </value>
+                          </block>
+                        </value>
+                        <value name="B">
+                          <block type="logic_compare" id="mm_134">
+                            <field name="OP">LTE</field>
+                            <value name="A">
+                              <block type="total_profit" id="mm_131" />
+                            </value>
+                            <value name="B">
+                              <block type="math_single" id="mm_133">
+                                <field name="OP">NEG</field>
+                                <value name="NUM">
+                                  <block type="variables_get" id="mm_132">
+                                    <field name="VAR" id="mm_sl">Stop Loss</field>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="logic_compare" id="mm_139">
+                        <field name="OP">GT</field>
+                        <value name="A">
+                          <block type="variables_get" id="mm_135">
+                            <field name="VAR" id="mm_stake">Stake</field>
+                          </block>
+                        </value>
+                        <value name="B">
+                          <block type="math_arithmetic" id="mm_138">
+                            <field name="OP">ADD</field>
+                            <value name="A">
+                              <block type="variables_get" id="mm_136">
+                                <field name="VAR" id="mm_sl">Stop Loss</field>
+                              </block>
+                            </value>
+                            <value name="B">
+                              <block type="total_profit" id="mm_137" />
+                            </value>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO0">
+                  <block type="text_print" id="mm_143">
+                    <value name="TEXT">
+                      <block type="text" id="mm_142">
+                        <field name="TEXT">Matches_merchant stopped: profit target, stop loss, or next stake exceeds remaining loss budget.</field>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+                <statement name="ELSE">
+                  <block type="trade_again" id="mm_144" />
+                </statement>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+  <block type="tick_analysis" id="mm_157" x="800" y="0">
+    <statement name="TICKANALYSIS_STACK">
+      <block type="lists_setIndex" id="mm_149">
+        <mutation at="false" />
+        <field name="MODE">INSERT</field>
+        <field name="WHERE">LAST</field>
+        <value name="LIST">
+          <block type="variables_get" id="mm_147">
+            <field name="VAR" id="mm_sample">Recent Digits</field>
+          </block>
+        </value>
+        <value name="TO">
+          <block type="last_digit" id="mm_148" />
+        </value>
+        <next>
+          <block type="controls_if" id="mm_156">
+            <value name="IF0">
+              <block type="logic_compare" id="mm_155">
+                <field name="OP">GT</field>
+                <value name="A">
+                  <block type="lists_length" id="mm_153">
+                    <value name="VALUE">
+                      <block type="variables_get" id="mm_152">
+                        <field name="VAR" id="mm_sample">Recent Digits</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <value name="B">
+                  <block type="math_number" id="mm_154">
+                    <field name="NUM">100</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="lists_getIndex" id="mm_151">
+                <mutation statement="true" at="false" />
+                <field name="MODE">REMOVE</field>
+                <field name="WHERE">FIRST</field>
+                <value name="VALUE">
+                  <block type="variables_get" id="mm_150">
+                    <field name="VAR" id="mm_sample">Recent Digits</field>
+                  </block>
+                </value>
+              </block>
+            </statement>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>

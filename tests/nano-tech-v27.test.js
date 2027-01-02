@@ -7,9 +7,9 @@ const root = path.join(__dirname, '..');
 const xml = fs.readFileSync(path.join(root, 'xml', 'nano_tech_v27.xml'), 'utf8');
 
 test('Nano Tech v27 is listed in both bot catalogs', () => {
-    const catalog = [{ name: 'Nano Tech v27', file: 'nano_tech_v27.xml' }];
-    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'xml', 'bots.json'), 'utf8')).slice(-1), catalog);
-    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'xml', 'localhost', 'bots.json'), 'utf8')).slice(-1), catalog);
+    const matchesNanoTech = entry => entry.name === 'Nano Tech v27' && entry.file === 'nano_tech_v27.xml';
+    assert.ok(JSON.parse(fs.readFileSync(path.join(root, 'xml', 'bots.json'), 'utf8')).some(matchesNanoTech));
+    assert.ok(JSON.parse(fs.readFileSync(path.join(root, 'xml', 'localhost', 'bots.json'), 'utf8')).some(matchesNanoTech));
 });
 
 test('Nano Tech v27 has a mirrored Blockly template with unique IDs', () => {

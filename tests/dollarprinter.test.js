@@ -49,6 +49,24 @@ test('Magic Recovery still uses its existing cached XML', async () => {
     assert.equal(calls.length, 0);
 });
 
+test('bot catalogs revalidate cached manifests', async () => {
+    const calls = [];
+    const context = {
+        window: { location: { hostname: 'localhost', search: '' } },
+        URLSearchParams,
+        fetch: async (url, options) => {
+            calls.push({ url, options });
+            return { ok: true, url, headers: { get: () => 'application/json' }, json: async () => [] };
+        },
+        console
+    };
+    vm.runInNewContext(`${bundle.slice(start, end)}; globalThis.loadManifest = lz;`, context);
+    await context.loadManifest();
+    assert.equal(calls[0].url, '/xml/localhost/bots.json');
+    assert.equal(calls[0].options.cache, 'no-cache');
+    assert.match(bundle, /fetch\("\/xml\/bots\.json",\{cache:"no-cache"\}\)/);
+});
+
 test('both Dollarprinter templates match and contain unique Blockly IDs', () => {
     assert.equal(fs.readFileSync(path.join(root, 'xml', 'localhost', 'dollarprinter_original.xml'), 'utf8'), xml);
     const ids = [...xml.matchAll(/<(?:block|shadow)\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]);

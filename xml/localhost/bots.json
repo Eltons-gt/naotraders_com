@@ -10,5 +10,9 @@
   {
     "name": "Nano Tech v27",
     "file": "nano_tech_v27.xml"
+  },
+  {
+    "name": "Matches_merchant",
+    "file": "matches_merchant_v2.xml"
   }
 ]
