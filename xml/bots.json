@@ -6,5 +6,9 @@
   {
     "name": "dollarprinter original",
     "file": "dollarprinter_original.xml"
+  },
+  {
+    "name": "Nano Tech v27",
+    "file": "nano_tech_v27.xml"
   }
 ]
